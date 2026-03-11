@@ -1,0 +1,83 @@
+[package]
+name = "backupML"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+# ===== ML Framework - Burn =====
+burn = "0.16"
+burn-ndarray = { version = "0.16", optional = true }
+
+# ===== Async Runtime =====
+tokio = { version = "1.35", features = ["full", "tracing"] }
+tokio-util = "0.7"
+
+# ===== Parallel Processing =====
+rayon = "1.10"
+
+# ===== Cryptography =====
+aes-gcm = { version = "0.10", optional = true }
+blake3 = { version = "1.5", optional = true }
+rand = { version = "0.8", optional = true }
+
+# ===== Error Correction =====
+reed-solomon-erasure = { version = "6.0", optional = true }
+
+# ===== Compression =====
+flate2 = { version = "1.0", optional = true }
+zstd = { version = "0.13", optional = true }
+
+# ===== Networking =====
+reqwest = { version = "0.11", features = ["json"], optional = true }
+
+# ===== Serialization =====
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# ===== Error Handling =====
+thiserror = "1.0"
+anyhow = "1.0"
+
+# ===== Logging =====
+tracing = "0.1"
+tracing-subscriber = "0.3"
+
+# ===== Utilities =====
+futures = "0.3"
+async-trait = "0.1"
+parking_lot = "0.12"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1.6", features = ["v4", "serde"] }
+
+# ===== Dev Dependencies =====
+[dev-dependencies]
+tempfile = "3.9"
+criterion = { version = "0.5", features = ["html_reports"] }
+
+
+# ===== Features =====
+[features]
+default = ["ndarray", "crypto", "compression", "erasure"]
+
+# ML Backends
+ndarray = ["burn-ndarray"]
+
+# Core Features (все зависимости optional!)
+crypto = ["aes-gcm", "blake3", "rand"]
+compression = ["flate2", "zstd"]
+erasure = ["reed-solomon-erasure"]
+distributed = ["reqwest"]
+
+# Presets
+full = ["ndarray", "crypto", "compression", "erasure", "distributed"]
+minimal = ["ndarray", "crypto", "compression"]
+
+# ===== Profiles =====
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+
+[profile.dev]
+opt-level = 0
+debug = true
